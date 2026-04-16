@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MMSU Lost & Found System</title>
+<style>
+:root {
+  --bg:#f5f8fc;
+  --bg-soft:#eef4ff;
+  --card:#ffffff;
+  --primary:#166534;
+  --primary-dark:#14532d;
+  --accent:#facc15;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --border:#d9e3f0;
+  --success:#16a34a;
+  --danger:#dc2626;
+  --purple:#7c3aed;
+  --shadow:0 12px 30px rgba(15,23,42,0.08);
+  --radius:20px;
+}
+
+body.dark {
+  --bg:#0f172a;
+  --bg-soft:#111827;
+  --card:#1f2937;
+  --text:#f9fafb;
+  --muted:#cbd5e1;
+  --border:#334155;
+  --shadow:0 12px 30px rgba(0,0,0,0.35);
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Arial, Helvetica, sans-serif;
+  scroll-behavior:smooth;
+}
+
+body {
+  background:linear-gradient(to bottom, #f8fbff, #f3f7fc);
+  color:var(--text);
+  line-height:1.5;
+  transition:background 0.3s ease, color 0.3s ease;
+}
+
+#loginScreen {
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg, var(--primary-dark), var(--primary));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+  padding:20px;
+}
+
+.login-box {
+  background:white;
+  color:#111827;
+  padding:32px 28px;
+  border-radius:20px;
+  width:100%;
+  max-width:360px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  animation:fade 0.6s ease;
+}
+
+.logo-circle {
+  width:78px;
+  height:78px;
+  margin:0 auto 14px;
+  border-radius:50%;
+  background:linear-gradient(135deg, var(--accent), #fde68a);
+  color:var(--primary-dark);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  font-weight:bold;
+}
+
+.login-box h2 {
+  color:var(--primary-dark);
+  margin-bottom:6px;
+}
+
+.login-box p {
+  color:#6b7280;
+  margin-bottom:18px;
+  font-size:14px;
+}
+
+.login-box input {
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:10px;
+  border:1px solid #d1d5db;
+}
+
+.login-box button {
+  width:100%;
+  margin-top:8px;
+}
+
+.note {
+  font-size:12px;
+  color:#6b7280;
+  margin-top:12px;
+}
+
+#mainApp {
+  display:none;
+}
+
+header {
+  background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color:white;
+  padding:16px 6%;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  box-shadow:0 6px 18px rgba(0,0,0,0.12);
+}
+
+.nav {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:1.1rem;
+  font-weight:bold;
+}
+
+.logo-badge {
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:linear-gradient(135deg, var(--accent), #fde68a);
+  color:var(--primary-dark);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+}
+
+.nav-links {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.nav-links a {
+  color:white;
+  text-decoration:none;
+  padding:8px 12px;
+  border-radius:999px;
+  transition:0.25s ease;
+  font-size:0.95rem;
+}
+
+.nav-links a:hover {
+  background:rgba(255,255,255,0.14);
+}
+
+.dark-btn {
+  background:rgba(255,255,255,0.18);
+  color:white;
+  border:none;
+  padding:10px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.hero {
+  padding:72px 6% 42px;
+  display:grid;
+  grid-template-columns:1.15fr 0.85fr;
+  gap:28px;
+  align-items:center;
+}
+
+.hero-text h1 {
+  font-size:2.9rem;
+  line-height:1.1;
+  margin-bottom:16px;
+}
+
+.hero-text p {
+  color:var(--muted);
+  max-width:680px;
+  margin-bottom:24px;
+  font-size:1.04rem;
+}
+
+.hero-actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+.chip-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:10px;
+}
+
+.chip {
+  background:#ecfdf5;
+  color:var(--primary-dark);
+  border:1px solid #bbf7d0;
+  padding:8px 12px;
+  border-radius:999px;
+  font-size:0.88rem;
+  font-weight:bold;
+}
+
+.btn {
+  display:inline-block;
+  padding:12px 18px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:bold;
+  border:none;
+  cursor:pointer;
+  transition:0.2s ease;
+}
+
+.btn-primary {
+  background:var(--primary);
+  color:white;
+}
+
+.btn-primary:hover {
+  background:var(--primary-dark);
+  transform:translateY(-1px);
+}
+
+.btn-secondary {
+  background:#fef9c3;
+  color:#713f12;
+  border:1px solid #fde68a;
+}
+
+.btn-secondary:hover {
+  background:#fde68a;
+}
+
+.hero-card,
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+
+.hero-card {
+  padding:24px;
+}
+
+.hero-card h3,
+.card h3 {
+  margin-bottom:10px;
+  color:var(--primary-dark);
+}
+
+.stats,
+.dashboard-boxes,
+.feature-grid,
+.grid-3,
+.grid-2,
+.steps {
+  display:grid;
+  gap:18px;
+}
+
+.stats {
+  grid-template-columns:repeat(3, 1fr);
+  margin-top:18px;
+}
+
+.feature-grid {
+  grid-template-columns:repeat(4, 1fr);
+}
+
+.grid-3 {
+  grid-template-columns:repeat(3, 1fr);
+}
+
+.grid-2 {
+  grid-template-columns:repeat(2, 1fr);
+}
+
+.steps {
+  grid-template-columns:repeat(4, 1fr);
+}
+
+.stat-box,
+.mini-card,
+.step,
+.dashboard-box {
+  background:#f9fbff;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+}
+
+.stat-box strong,
+.dashboard-box strong {
+  display:block;
+  font-size:1.35rem;
+  color:var(--primary);
+  margin-bottom:4px;
+}
+
+.mini-card h4,
+.step h4,
+.dashboard-box h4 {
+  margin-bottom:8px;
+  color:var(--primary-dark);
+}
+
+.dashboard-boxes {
+  grid-template-columns:repeat(4, 1fr);
+  margin-bottom:18px;
+}
+
+section {
+  padding:24px 6% 42px;
+}
+
+.section-title {
+  margin-bottom:10px;
+  font-size:1.9rem;
+}
+
+.section-sub {
+  color:var(--muted);
+  margin-bottom:22px;
+  max-width:760px;
+}
+
+.card {
+  padding:22px;
+}
+
+.muted {
+  color:var(--muted);
+}
+
+ul, ol {
+  padding-left:18px;
+  margin-top:10px;
+}
+
+form {
+  display:grid;
+  gap:12px;
+  margin-top:10px;
+}
+
+input,
+select,
+textarea {
+  width:100%;
+  padding:12px 13px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:white;
+  outline:none;
+  font-size:0.96rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(22,101,52,0.12);
+}
+
+.item-list {
+  display:grid;
+  gap:14px;
+}
+
+.item {
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:16px;
+  background:#fbfdff;
+  transition:0.2s ease;
+}
+
+.item:hover,
+.card:hover,
+.dashboard-box:hover,
+.mini-card:hover,
+.step:hover,
+.stat-box:hover {
+  transform:translateY(-2px);
+}
+
+.item-top {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:start;
+  margin-bottom:6px;
+}
+
+.badge {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:0.8rem;
+  font-weight:bold;
+  white-space:nowrap;
+}
+
+.badge-lost {
+  background:#fee2e2;
+  color:var(--danger);
+}
+
+.badge-found {
+  background:#dcfce7;
+  color:var(--success);
+}
+
+.badge-review {
+  background:#ede9fe;
+  color:var(--purple);
+}
+
+.flow {
+  background:linear-gradient(135deg, #eff6ff, #ffffff);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:18px;
+  margin-top:10px;
+  overflow-x:auto;
+}
+
+.flow-line {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-weight:bold;
+  color:var(--primary-dark);
+}
+
+.flow-node {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px 14px;
+  box-shadow:var(--shadow);
+}
+
+.arrow {
+  color:var(--accent);
+  font-size:1.1rem;
+}
+
+footer {
+  padding:28px 6% 40px;
+  color:var(--muted);
+  text-align:center;
+}
+
+@keyframes fade {
+  from {opacity:0; transform:translateY(20px);} 
+  to {opacity:1; transform:translateY(0);} 
+}
+
+@media (max-width:1024px) {
+  .hero,
+  .feature-grid,
+  .grid-3,
+  .grid-2,
+  .dashboard-boxes,
+  .steps,
+  .stats {
+    grid-template-columns:1fr;
+  }
+
+  .hero-text h1 {
+    font-size:2.2rem;
+  }
+
+  .flow-line {
+    align-items:flex-start;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="logo-circle">M</div>
+    <h2>MMSU FindIt</h2>
+    <p>Mariano Marcos State University Lost &amp; Found System</p>
+    <input type="text" placeholder="Student Email">
+    <input type="password" placeholder="Password">
+    <button class="btn btn-primary" onclick="login()">Login</button>
+    <div class="note">Demo only — click login to enter the website</div>
+  </div>
+</div>
+
+<div id="mainApp">
+  <header>
+    <div class="nav">
+      <div class="logo">
+        <div class="logo-badge">M</div>
+        <div>
+          <div>MMSU FindIt</div>
+          <small style="font-size:12px; opacity:0.9;">Mariano Marcos State University</small>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#report">Report</a>
+        <a href="#items">Listings</a>
+        <a href="#claim">Claim Item</a>
+        <a href="#admin">Admin</a>
+        <a href="#profile">Profile</a>
+        <button class="dark-btn" onclick="toggleDark()">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-text">
+        <h1>Recover lost belongings through a clean, fast, and student-friendly system.</h1>
+        <p>
+          MMSU FindIt is a high-fidelity prototype for a campus Lost &amp; Found System. It helps students, staff, and administrators report missing items, post found objects, verify claims, and track item recovery through a guided and clickable experience.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#report">Report an Item</a>
+          <a class="btn btn-secondary" href="#items">Browse Listings</a>
+        </div>
+        <div class="chip-row">
+          <span class="chip">High-Fidelity UI</span>
+          <span class="chip">Clickable Prototype</span>
+          <span class="chip">Student-Centered Design</span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Prototype Highlights</h3>
+        <p class="muted">Designed to match the project requirements with complete flow and polished visuals.</p>
+        <div class="stats">
+          <div class="stat-box">
+            <strong>8</strong>
+            <span>Prototype Sections</span>
+          </div>
+          <div class="stat-box">
+            <strong>3+</strong>
+            <span>Core Features</span>
+          </div>
+          <div class="stat-box">
+            <strong>Easy</strong>
+            <span>User Navigation</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Core Features</h2>
+      <p class="section-sub">These feature cards give your presentation a stronger explanation of what the system can do.</p>
+      <div class="feature-grid">
+        <div class="mini-card">
+          <h4>Lost Item Reporting</h4>
+          <p class="muted">Users can quickly submit item details, category, location, and contact information.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Found Item Submission</h4>
+          <p class="muted">Students or staff can log recovered items and make them searchable in the system.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Claim Verification</h4>
+          <p class="muted">Claim requests can be reviewed using matching descriptions and verification steps.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Admin Monitoring</h4>
+          <p class="muted">Admins can validate reports, track claims, and update item status efficiently.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Simple User Flow Diagram</h2>
+      <p class="section-sub">You can screenshot this section and include it in your system description PDF if needed.</p>
+      <div class="flow">
+        <div class="flow-line">
+          <div class="flow-node">Login</div>
+          <div class="arrow">→</div>
+          <div class="flow-node">Landing Page</div>
+          <div class="arrow">→</div>
+          <div class="flow-node">Dashboard</div>
+          <div class="arrow">→</div>
+          <div class="flow-node">Report / Browse</div>
+          <div class="arrow">→</div>
+          <div class="flow-node">Claim Request</div>
+          <div class="arrow">→</div>
+          <div class="flow-node">Admin Verification</div>
+          <div class="arrow">→</div>
+          <div class="flow-node">Item Released</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <h2 class="section-title">Dashboard</h2>
+      <p class="section-sub">The dashboard summarizes reports, matches, claims, and updates for the logged-in user.</p>
+
+      <div class="dashboard-boxes">
+        <div class="dashboard-box">
+          <h4>Reported Lost</h4>
+          <strong>12</strong>
+        </div>
+        <div class="dashboard-box">
+          <h4>Items Found</h4>
+          <strong>18</strong>
+        </div>
+        <div class="dashboard-box">
+          <h4>Matched Claims</h4>
+          <strong>7</strong>
+        </div>
+        <div class="dashboard-box">
+          <h4>Pending Review</h4>
+          <strong>4</strong>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <ul>
+            <li>Wallet report submitted at 10:20 AM</li>
+            <li>Student ID matched for verification</li>
+            <li>Earbuds claim pending admin review</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Suggested Actions</h3>
+          <ul>
+            <li>Complete your missing item report</li>
+            <li>Upload proof of ownership</li>
+            <li>Check the latest found listings</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Quick Navigation</h3>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <a class="btn btn-primary" href="#report">New Report</a>
+            <a class="btn btn-secondary" href="#claim">Claim Item</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="report">
+      <h2 class="section-title">Report an Item</h2>
+      <p class="section-sub">This section demonstrates form fields, dropdown selections, and interactive buttons.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Item Report Form</h3>
+          <form>
+            <label for="report-type">Report Type</label>
+            <select id="report-type">
+              <option>Lost Item</option>
+              <option>Found Item</option>
+            </select>
+
+            <label for="item-name">Item Name</label>
+            <input id="item-name" type="text" placeholder="e.g., School ID, Wallet, Phone" />
+
+            <label for="location">Last Seen / Found Location</label>
+            <input id="location" type="text" placeholder="e.g., College of Computing, Library, Canteen" />
+
+            <label for="details">Description</label>
+            <textarea id="details" rows="5" placeholder="Provide identifying details of the item"></textarea>
+
+            <a class="btn btn-primary" href="#items">Submit Report</a>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>How Reporting Works</h3>
+          <ol>
+            <li>User selects whether the item is lost or found.</li>
+            <li>User adds item location and description.</li>
+            <li>System saves the listing to the record.</li>
+            <li>Possible matches can later be reviewed by admin.</li>
+            <li>Status changes once the item is verified and claimed.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="items">
+      <h2 class="section-title">Browse Listings</h2>
+      <p class="section-sub">This page simulates item cards that users can search and review for potential matches.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Available Listings</h3>
+          <div class="item-list">
+            <div class="item">
+              <div class="item-top">
+                <div>
+                  <strong>Student ID Card</strong>
+                  <p class="muted">Found near College of Computing Building</p>
+                </div>
+                <span class="badge badge-found">Found</span>
+              </div>
+              <p>Submitted by: Security Office</p>
+            </div>
+
+            <div class="item">
+              <div class="item-top">
+                <div>
+                  <strong>Black Wallet</strong>
+                  <p class="muted">Lost near Campus Canteen</p>
+                </div>
+                <span class="badge badge-lost">Lost</span>
+              </div>
+              <p>Contains school receipt and cash.</p>
+            </div>
+
+            <div class="item">
+              <div class="item-top">
+                <div>
+                  <strong>Wireless Earbuds</strong>
+                  <p class="muted">Found in Library 2nd Floor</p>
+                </div>
+                <span class="badge badge-found">Found</span>
+              </div>
+              <p>White charging case with initials on cover.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Listing Actions</h3>
+          <ul>
+            <li>Filter items by category or location</li>
+            <li>View item details</li>
+            <li>Submit a claim request</li>
+            <li>Track item verification status</li>
+            <li>Navigate back to dashboard</li>
+          </ul>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btn-primary" href="#claim">Claim This Item</a>
+            <a class="btn btn-secondary" href="#dashboard">Back to Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="claim">
+      <h2 class="section-title">Claim Item Page</h2>
+      <p class="section-sub">This added page makes the prototype feel more complete and improves the flow for your demo.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Claim Request Form</h3>
+          <form>
+            <label for="claim-name">Full Name</label>
+            <input id="claim-name" type="text" placeholder="Enter your full name" />
+
+            <label for="claim-item">Item You Want to Claim</label>
+            <input id="claim-item" type="text" placeholder="e.g., Student ID Card" />
+
+            <label for="claim-proof">Proof of Ownership</label>
+            <textarea id="claim-proof" rows="5" placeholder="Describe unique details to prove ownership"></textarea>
+
+            <a class="btn btn-primary" href="#status">Submit Claim</a>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Verification Reminder</h3>
+          <p class="muted">Users may need to present valid proof before release of the item.</p>
+          <ul>
+            <li>Matching item description</li>
+            <li>Valid school ID or proof document</li>
+            <li>Admin review and approval</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="status">
+      <h2 class="section-title">Claim Status Tracker</h2>
+      <p class="section-sub">This page simulates status updates and helps strengthen interactivity in your prototype.</p>
+      <div class="steps">
+        <div class="step">
+          <h4>1. Submitted</h4>
+          <p class="muted">Claim request received by the system.</p>
+        </div>
+        <div class="step">
+          <h4>2. Under Review</h4>
+          <p class="muted">Admin checks proof of ownership.</p>
+        </div>
+        <div class="step">
+          <h4>3. Approved</h4>
+          <p class="muted">Claim has been verified successfully.</p>
+        </div>
+        <div class="step">
+          <h4>4. Released</h4>
+          <p class="muted">Item is ready for pickup or release.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin">
+      <h2 class="section-title">Admin Panel</h2>
+      <p class="section-sub">This page shows that the system supports management and validation.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Pending Cases</h3>
+          <div class="item-list">
+            <div class="item">
+              <div class="item-top">
+                <div>
+                  <strong>Claim for Student ID</strong>
+                  <p class="muted">Submitted by: Maria Santos</p>
+                </div>
+                <span class="badge badge-review">For Review</span>
+              </div>
+              <p>Awaiting admin verification of ownership details.</p>
+            </div>
+            <div class="item">
+              <div class="item-top">
+                <div>
+                  <strong>Black Wallet Match</strong>
+                  <p class="muted">Possible match found from lost report</p>
+                </div>
+                <span class="badge badge-review">For Review</span>
+              </div>
+              <p>Compare description before approval.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Admin Actions</h3>
+          <ul>
+            <li>Review pending reports</li>
+            <li>Confirm item-owner match</li>
+            <li>Approve or reject claim requests</li>
+            <li>Mark item as released</li>
+            <li>View system logs and updates</li>
+          </ul>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btn-primary" href="#status">Update Status</a>
+            <a class="btn btn-secondary" href="#dashboard">Return to Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile">
+      <h2 class="section-title">User Profile</h2>
+      <p class="section-sub">A profile page helps complete the system structure and makes the prototype feel realistic.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Profile Information</h3>
+          <p><strong>Name:</strong> Juan Dela Cruz</p>
+          <p><strong>Email:</strong> juandelacruz@student.edu</p>
+          <p><strong>Role:</strong> Student</p>
+          <p><strong>Active Claims:</strong> 2</p>
+          <p><strong>Submitted Reports:</strong> 3</p>
+        </div>
+
+        <div class="card">
+          <h3>Recent Account Activity</h3>
+          <ul>
+            <li>Submitted lost wallet report</li>
+            <li>Claimed a found ID card</li>
+            <li>Viewed dashboard updates</li>
+            <li>Checked claim release schedule</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Prototype Concept: MMSU Lost &amp; Found System | Prepared for academic project presentation and demo</p>
+  </footer>
+</div>
+
+<script>
+function login() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+}
+
+function toggleDark() {
+  document.body.classList.toggle('dark');
+}
+</script>
+</body>
+</html>
